@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>عدّاد الاستغفار</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#E8EEE9;--surface:#F6F9F6;--ink:#17332B;--muted:#5C7268;--accent:#B7791F;--track:#CBD8CF;--ok:#2F7D5B;--onaccent:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10211C;--surface:#183029;--ink:#E3EEE7;--muted:#97AEA3;--accent:#E0A640;--track:#2A4439;--ok:#6FC79C;--onaccent:#10211C;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10211C;--surface:#183029;--ink:#E3EEE7;--muted:#97AEA3;--accent:#E0A640;--track:#2A4439;--ok:#6FC79C;--onaccent:#10211C;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Readex Pro",Tahoma,"Segoe UI",sans-serif;line-height:1.6}
+main{max-width:460px;margin:0 auto;padding:20px 18px 48px}
+h1{font-size:20px;font-weight:600;margin:4px 0 18px;text-align:center}
+.ring{position:relative;width:min(78vw,300px);aspect-ratio:1;margin:0 auto}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:14;stroke-linecap:round}
+.t{stroke:var(--track)}.p{stroke:var(--accent);transition:stroke-dashoffset .35s ease}
+.ring.done .p{stroke:var(--ok)}
+.mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.mid b{font-size:56px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.mid span{color:var(--muted);font-size:14px}
+.rem{text-align:center;margin:14px 0 4px;font-size:17px}
+.rem strong{color:var(--accent)}
+.pace{text-align:center;color:var(--muted);font-size:13px;margin-bottom:18px;min-height:20px}
+.tap{display:block;width:100%;border:0;border-radius:20px;background:var(--accent);color:var(--onaccent);font:inherit;font-size:22px;font-weight:600;padding:22px;cursor:pointer;touch-action:manipulation;user-select:none}
+.tap:active{transform:scale(.98)}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.chip{border:1.5px solid var(--track);background:var(--surface);color:var(--ink);font:inherit;font-size:15px;padding:12px 0;border-radius:12px;cursor:pointer}
+.row{display:flex;gap:8px;margin-bottom:6px}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1.5px solid var(--track);border-radius:12px;padding:11px 12px;min-width:0}
+input{flex:1}
+.btn{border:1.5px solid var(--track);background:var(--surface);color:var(--ink);font:inherit;font-size:15px;padding:11px 16px;border-radius:12px;cursor:pointer}
+.btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+section{margin-top:28px}
+h2{font-size:16px;font-weight:600;margin:0 0 10px}
+.card{background:var(--surface);border-radius:16px;padding:14px}
+.note{color:var(--muted);font-size:13px;margin:8px 2px 0}
+.day{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--track)}
+.day:last-child{border:0}
+.day .n{font-weight:600;font-variant-numeric:tabular-nums}
+.bar{grid-column:1/-1;height:6px;border-radius:3px;background:var(--track);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.day.ok .bar i{background:var(--ok)}
+.day .d{font-size:14px}
+.sum{display:flex;justify-content:space-between;color:var(--muted);font-size:14px;margin-bottom:6px}
+.undo{background:none;border:0;color:var(--muted);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;display:block;margin:10px auto 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>أستغفر الله وأتوب إليه</h1>
+
+  <div class="ring" id="ring">
+    <svg viewBox="0 0 120 120"><circle class="t" cx="60" cy="60" r="52"/><circle class="p" id="arc" cx="60" cy="60" r="52"/></svg>
+    <div class="mid"><b id="count">0</b><span id="goalTxt">من 5000</span></div>
+  </div>
+  <div class="rem" id="rem"></div>
+  <div class="pace" id="pace"></div>
+
+  <button class="tap" id="tap">أستغفر الله&nbsp; +1</button>
+  <div class="chips">
+    <button class="chip" data-n="10">+10</button>
+    <button class="chip" data-n="100">+100</button>
+    <button class="chip" data-n="500">+500</button>
+    <button class="chip" data-n="1000">+1000</button>
+  </div>
+  <div class="row">
+    <input id="custom" type="number" inputmode="numeric" min="1" placeholder="اكتب عددًا مثل 250" aria-label="عدد الاستغفار">
+    <button class="btn main" id="addCustom">أضف</button>
+  </div>
+  <button class="undo" id="undo">تراجع عن آخر إضافة</button>
+
+  <section>
+    <h2>التنبيهات</h2>
+    <div class="card">
+      <div class="row" style="margin:0">
+        <select id="every" aria-label="مدة التنبيه">
+          <option value="30">كل 30 دقيقة</option>
+          <option value="60" selected>كل ساعة</option>
+          <option value="120">كل ساعتين</option>
+        </select>
+        <button class="btn main" id="notif" style="flex:1">تفعيل التنبيهات</button>
+      </div>
+      <p class="note" id="notifNote">تعمل التنبيهات داخل المتصفح طالما الصفحة مفتوحة. للتذكير وهي مغلقة، اطلب من Claude إضافة تذكيرات في تطبيق التذكيرات بهاتفك.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>سجل الأيام</h2>
+    <div class="card">
+      <div class="sum"><span>المجموع الكلي</span><b id="all">0</b></div>
+      <div id="hist"></div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <input id="goalIn" type="number" inputmode="numeric" min="1" aria-label="الهدف اليومي">
+      <button class="btn" id="setGoal">تغيير الهدف اليومي</button>
+    </div>
+  </section>
+</main>
+
+<script>
+var KEY='istighfar-v1';
+var S={goal:5000,days:{}};
+try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&o.days){S=o;S.goal=S.goal||5000}}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function key(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function fmt(n){return Number(n).toLocaleString('ar-u-nu-latn')}
+function day(){var k=key();if(!S.days[k])S.days[k]={total:0,log:[]};return S.days[k]}
+var $=function(i){return document.getElementById(i)};
+var C=2*Math.PI*52;
+$('arc').style.strokeDasharray=C;
+
+function add(n){
+  n=Math.floor(Number(n));if(!n||n<1)return;
+  var d=day();d.total+=n;d.log.push(n);save();render();
+  try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}
+}
+function render(){
+  var d=day(),g=S.goal,left=Math.max(g-d.total,0);
+  $('count').textContent=fmt(d.total);
+  $('goalTxt').textContent='من '+fmt(g);
+  $('arc').style.strokeDashoffset=C*(1-Math.min(d.total/g,1));
+  $('ring').classList.toggle('done',d.total>=g);
+  $('rem').innerHTML=left>0?'المتبقي <strong>'+fmt(left)+'</strong>':'أتممت هدف اليوم، تقبّل الله منك';
+  var h=new Date().getHours()+new Date().getMinutes()/60;
+  var exp=Math.round(g*Math.min(Math.max((h-5)/17,0),1));
+  if(left===0)$('pace').textContent='';
+  else if(d.total>=exp)$('pace').textContent='أنت على المسار حسب توزيع اليوم';
+  else $('pace').textContent='متأخر بحوالي '+fmt(exp-d.total)+' عن وتيرة اليوم';
+  var keys=Object.keys(S.days).sort().reverse(),all=0,html='';
+  keys.forEach(function(k){
+    var t=S.days[k].total;all+=t;
+    var lbl=new Date(k+'T00:00:00').toLocaleDateString('ar-u-nu-latn',{weekday:'long',day:'numeric',month:'long'});
+    if(k===key())lbl='اليوم';
+    html+='<div class="day'+(t>=g?' ok':'')+'"><span class="d">'+lbl+(t>=g?' ✓':'')+'</span><span class="n">'+fmt(t)+'</span><div class="bar"><i style="width:'+Math.min(t/g*100,100)+'%"></i></div></div>';
+  });
+  $('hist').innerHTML=html||'<p class="note">لا توجد أيام مسجلة بعد. ابدأ بالضغط على الزر.</p>';
+  $('all').textContent=fmt(all);
+  if(document.activeElement!==$('goalIn'))$('goalIn').placeholder='الهدف الحالي: '+fmt(g);
+}
+$('tap').onclick=function(){add(1)};
+document.querySelectorAll('.chip').forEach(function(b){b.onclick=function(){add(b.dataset.n)}});
+$('addCustom').onclick=function(){add($('custom').value);$('custom').value=''};
+$('custom').onkeydown=function(e){if(e.key==='Enter')$('addCustom').click()};
+$('undo').onclick=function(){var d=day();if(d.log.length){d.total=Math.max(d.total-d.log.pop(),0);save();render()}};
+$('setGoal').onclick=function(){var v=Math.floor(Number($('goalIn').value));if(v>0){S.goal=v;save();$('goalIn').value='';render()}};
+
+var timer=null;
+function ping(){
+  var left=Math.max(S.goal-day().total,0);
+  try{new Notification('استغفر الله',{body:left>0?'تبقّى '+fmt(left)+' من هدف اليوم':'أتممت هدف اليوم'})}catch(e){}
+}
+$('notif').onclick=function(){
+  if(timer){clearInterval(timer);timer=null;$('notif').textContent='تفعيل التنبيهات';return}
+  try{
+    if(!('Notification' in window)){$('notifNote').textContent='هذا المتصفح لا يدعم التنبيهات. استخدم تذكيرات الهاتف بدلًا منها.';return}
+    Notification.requestPermission().then(function(p){
+      if(p!=='granted'){$('notifNote').textContent='لم يتم السماح بالتنبيهات. فعّلها من إعدادات المتصفح أو استخدم تذكيرات الهاتف.';return}
+      timer=setInterval(ping,Number($('every').value)*60000);
+      $('notif').textContent='إيقاف التنبيهات';ping();
+    });
+  }catch(e){$('notifNote').textContent='تعذّر تفعيل التنبيهات هنا. استخدم تذكيرات الهاتف.'}
+};
+render();
+setInterval(render,60000);
+</script>
+</body>
+</html>
